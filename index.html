@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>สุ่มกฎลับประจำเกม — Secret Rule Randomizer</title>
+    <style>
+      :root {
+        --bg: #121820;
+        --bg-soft: #1b2430;
+        --surface: #faf8f3;
+        --surface-alt: #efece3;
+        --border: #ddd7c8;
+        --ink: #18181b;
+        --muted: #57534e;
+        --accent: #d97706;
+        --accent-hover: #b45309;
+        --accent-soft: #fef3c7;
+        --success: #15803d;
+        --success-soft: #dcfce7;
+        --radius: 16px;
+        --radius-sm: 10px;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+        --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.12);
+        --font:
+          "Noto Sans Thai", "Sarabun", -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: radial-gradient(
+          circle at top center,
+          var(--bg-soft) 0%,
+          var(--bg) 78%
+        );
+        color: var(--surface);
+        font-family: var(--font);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding: env(safe-area-inset-top) env(safe-area-inset-right)
+          env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        touch-action: manipulation;
+        cursor: pointer;
+      }
+
+      /* Header */
+      .app-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(18, 24, 32, 0.9);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .header-inner {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-badge {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        font-weight: 800;
+        box-shadow: var(--shadow-sm);
+        flex-shrink: 0;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+
+      .brand-sub {
+        display: block;
+        font-size: 0.75rem;
+        color: #fcd34d;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        font-weight: 700;
+        font-size: 0.95rem;
+        transition:
+          transform 0.1s ease,
+          background-color 0.15s ease,
+          border-color 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .btn:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+      .btn:focus-visible {
+        outline: 2px solid #fcd34d;
+        outline-offset: 2px;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      .btn-dark {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.16);
+      }
+      .btn-dark:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .btn-light {
+        background: var(--surface-alt);
+        color: var(--ink);
+        border-color: var(--border);
+      }
+      .btn-light:hover:not(:disabled) {
+        background: #e5e0d3;
+      }
+
+      .btn-sm {
+        padding: 8px 12px;
+        font-size: 0.875rem;
+      }
+
+      /* Main Container */
+      .main-wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 22px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: var(--surface-alt);
+        color: var(--ink);
+        border: 1px solid var(--border);
+      }
+
+      .pill-amber {
+        background: var(--accent-soft);
+        color: #92400e;
+        border-color: #fde68a;
+      }
+
+      /* Secret Rule Display Card */
+      .rule-stage {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .stage-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .rule-box {
+        position: relative;
+        background: #ffffff;
+        border: 2px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px 22px;
+        min-height: 190px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 10px;
+        transition: border-color 0.2s ease;
+      }
+
+      .rule-box.has-rule {
+        border-color: var(--accent);
+      }
+
+      .rule-content {
+        transition:
+          filter 0.2s ease,
+          opacity 0.2s ease;
+      }
+
+      .rule-content.is-blurred {
+        filter: blur(14px);
+        user-select: none;
+        pointer-events: none;
+        opacity: 0.25;
+      }
+
+      .rule-title {
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--ink);
+        line-height: 1.3;
+      }
+
+      .rule-desc {
+        margin: 8px auto 0;
+        max-width: 560px;
+        font-size: 1.05rem;
+        color: var(--muted);
+      }
+
+      .privacy-cover {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 20px;
+        background: rgba(24, 24, 27, 0.04);
+        border-radius: var(--radius);
+      }
+
+      .action-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      @media (min-width: 580px) {
+        .action-row {
+          grid-template-columns: 2fr 1fr 1fr;
+        }
+      }
+
+      .guess-options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .guess-option-btn {
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 16px;
+        border-radius: var(--radius-sm);
+        border: 2px solid var(--border);
+        background: #ffffff;
+        color: var(--ink);
+        text-align: left;
+        font-weight: 700;
+        font-size: 0.98rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition:
+          border-color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .guess-option-btn:hover:not(:disabled) {
+        border-color: var(--accent);
+        background: #fffbeb;
+      }
+
+      .guess-option-btn.is-correct {
+        background: var(--success-soft);
+        border-color: var(--success);
+        color: #14532d;
+      }
+
+      .guess-option-btn.is-wrong {
+        background: #fee2e2;
+        border-color: #dc2626;
+        color: #7f1d1d;
+      }
+
+      .guess-feedback {
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        font-weight: 700;
+        font-size: 1rem;
+      }
+
+      .guess-feedback.is-correct {
+        background: var(--success-soft);
+        color: #14532d;
+        border: 1px solid #86efac;
+      }
+
+      .guess-feedback.is-wrong {
+        background: #fee2e2;
+        color: #7f1d1d;
+        border: 1px solid #fca5a5;
+      }
+
+      /* Settings & Toggle */
+      .setting-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 14px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+
+      .toggle-switch {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        min-width: 52px;
+        min-height: 48px;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .toggle-switch input {
+        position: absolute;
+        opacity: 0;
+        width: 52px;
+        height: 48px;
+        margin: 0;
+        cursor: pointer;
+      }
+
+      .toggle-track {
+        width: 48px;
+        height: 28px;
+        border-radius: 999px;
+        background: #a8a29e;
+        position: relative;
+        transition: background-color 0.2s ease;
+        pointer-events: none;
+      }
+
+      .toggle-track::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        transition: transform 0.2s ease;
+      }
+
+      .toggle-switch input:checked + .toggle-track {
+        background: var(--accent);
+      }
+
+      .toggle-switch input:checked + .toggle-track::after {
+        transform: translateX(20px);
+      }
+
+      /* History & Catalog */
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .history-item {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+
+      .history-item-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+
+      .history-item-desc {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      /* Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(18, 24, 32, 0.68);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-panel {
+        width: 100%;
+        max-width: 640px;
+        max-height: 86vh;
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .modal-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .modal-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+
+      .modal-body {
+        padding: 18px 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">🎲</div>
+          <div>
+            <h1 class="brand-title">สุ่มกฎลับประจำเกม</h1>
+            <span class="brand-sub">ใช้งานออฟไลน์ · ภาษาไทย 100%</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="btn btn-dark btn-sm"
+            id="soundBtn"
+            aria-pressed="true"
+          >
+            🔊 เสียง: เปิด
+          </button>
+          <button type="button" class="btn btn-dark btn-sm" id="catalogBtn">
+            📖 คลังกฎทั้งหมด
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- กล่องสุ่มกฎลับ -->
+      <section class="card rule-stage">
+        <div class="stage-top">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              flex-wrap: wrap;
+            "
+          >
+            <span class="pill pill-amber" id="poolBadge"
+              >สุ่มแล้ว 0 / 16 กฎ</span
+            >
+            <span class="pill" id="roundBadge">พร้อมเริ่มรอบแรก</span>
+          </div>
+          <button type="button" class="btn btn-light btn-sm" id="resetPoolBtn">
+            ↺ รีเซ็ตสำรับกฎ
+          </button>
+        </div>
+
+        <div class="rule-box" id="ruleBox">
+          <div id="ruleContent" class="rule-content">
+            <div id="emptyPrompt">
+              <h2 class="rule-title" style="color: var(--muted)">
+                ยังไม่ได้สุ่มกฎลับ
+              </h2>
+              <p class="rule-desc">
+                กดปุ่ม "สุ่มกฎลับใหม่" ด้านล่างเพื่อเริ่มรอบ
+              </p>
+            </div>
+            <div id="activeRuleView" class="hidden">
+              <h2 class="rule-title" id="ruleTitleText">ชื่อกฎ</h2>
+              <p class="rule-desc" id="ruleDescText">คำอธิบายกฎ</p>
+            </div>
+          </div>
+
+          <div id="privacyCover" class="privacy-cover hidden">
+            <div style="font-weight: 800; font-size: 1.1rem; color: var(--ink)">
+              🙈 ซ่อนกฎลับอยู่
+            </div>
+            <div style="font-size: 0.9rem; color: var(--muted)">
+              กดปุ่มด้านล่างเพื่อเปิดดูเมื่อไม่มีคนแอบมอง
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="unhideBtn">
+              👁️ แตะเพื่อเปิดดูกฎ
+            </button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="drawBtn"
+            style="font-size: 1.05rem"
+          >
+            🎲 สุ่มกฎลับใหม่
+          </button>
+          <button type="button" class="btn btn-light" id="btnGuess" disabled>
+            🎯 ทายกฎ
+          </button>
+          <button
+            type="button"
+            class="btn btn-light"
+            id="toggleHideBtn"
+            disabled
+          >
+            🙈 ซ่อนกฎ / เบลอ
+          </button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div style="font-weight: 700">ไม่สุ่มซ้ำจนกว่าจะครบทุกกฎ</div>
+            <div style="font-size: 0.8125rem; color: var(--muted)">
+              เปิด = สุ่มทีละข้อไม่ซ้ำกัน | ปิด = สุ่มอิสระทุกรอบ
+            </div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="noRepeatToggle" checked />
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- ประวัติกฎที่สุ่มไปแล้ว -->
+      <section class="card">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+          "
+        >
+          <h3 style="margin: 0; font-size: 1.05rem">
+            ประวัติกฎที่สุ่มในรอบนี้
+          </h3>
+          <button
+            type="button"
+            class="btn btn-light btn-sm"
+            id="clearHistoryBtn"
+            disabled
+          >
+            ล้างประวัติ
+          </button>
+        </div>
+        <div id="historyList" class="history-list">
+          <div style="color: var(--muted); font-size: 0.9rem">
+            ยังไม่มีประวัติการสุ่มกฎ
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal แสดงคลังกฎทั้งหมด -->
+    <div
+      class="modal-backdrop"
+      id="catalogModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="catalogTitle"
+    >
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h3 id="catalogTitle">
+            คลังกฎทั้งหมด (<span id="catalogCount">0</span> กฎ)
+          </h3>
+          <button
+            type="button"
+            class="btn btn-light btn-sm"
+            id="closeCatalogBtn"
+            aria-label="ปิดหน้าต่าง"
+          >
+            ✕ ปิด
+          </button>
+        </div>
+        <div class="modal-body" id="catalogBody"></div>
+      </div>
+    </div>
+
+    <!-- Modal ทายกฎลับ (3 ตัวเลือก) -->
+    <div
+      class="modal-backdrop"
+      id="guessModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="guessTitle"
+    >
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h3 id="guessTitle">🎯 ทายกฎลับประจำรอบ</h3>
+          <button
+            type="button"
+            class="btn btn-light btn-sm"
+            id="closeGuessBtn"
+            aria-label="ปิดหน้าต่าง"
+          >
+            ✕ ปิด
+          </button>
+        </div>
+        <div class="modal-body">
+          <div style="font-size: 0.95rem; color: var(--muted)">
+            เลือกกฎที่คิดว่าเป็นกฎลับของรอบนี้ (3 ตัวเลือก)
+          </div>
+          <div id="guessOptions" class="guess-options"></div>
+          <div id="guessFeedback" class="guess-feedback hidden"></div>
+          <button
+            type="button"
+            class="btn btn-primary hidden"
+            id="guessNewRoundBtn"
+            style="width: 100%"
+          >
+            🎲 เริ่มรอบใหม่
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        // =========================================================================
+        // คลังกฎลับทั้งหมด (RULES) — เพิ่ม แก้ไข หรือลบกฎได้โดยตรงที่นี่
+        // รูปแบบ: { id: 'รหัสไม่ซ้ำ', title: 'ชื่อกฎสั้นๆ', desc: 'คำอธิบายกติกา' }
+        // =========================================================================
+        const RULES = [
+          {
+            id: "r1",
+            title: "ลงได้เฉพาะไพ่สีแดง",
+            desc: "ลงได้เฉพาะโพแดง (♥) และข้าวหลามตัด (♦)",
+          },
+          {
+            id: "r2",
+            title: "ลงได้เฉพาะไพ่สีดำ",
+            desc: "ลงได้เฉพาะโพดำ (♠) และดอกจิก (♣)",
+          },
+          {
+            id: "r3",
+            title: "ลงได้เฉพาะดอกโพแดง",
+            desc: "ลงได้เฉพาะไพ่ดอก ♥ เท่านั้น",
+          },
+          {
+            id: "r4",
+            title: "ลงได้เฉพาะดอกข้าวหลามตัด",
+            desc: "ลงได้เฉพาะไพ่ดอก ♦ เท่านั้น",
+          },
+          {
+            id: "r5",
+            title: "ลงได้เฉพาะดอกโพดำ",
+            desc: "ลงได้เฉพาะไพ่ดอก ♠ เท่านั้น",
+          },
+          {
+            id: "r6",
+            title: "ลงได้เฉพาะดอกดอกจิก",
+            desc: "ลงได้เฉพาะไพ่ดอก ♣ เท่านั้น",
+          },
+          {
+            id: "r7",
+            title: "ลงได้เฉพาะเลขคู่",
+            desc: "ลงได้เฉพาะไพ่แต้ม 2, 4, 6, 8, 10 (หรือนับ Q=12 ด้วยตามตกลง)",
+          },
+          {
+            id: "r8",
+            title: "ลงได้เฉพาะเลขคี่",
+            desc: "ลงได้เฉพาะไพ่แต้ม A(1), 3, 5, 7, 9 (หรือนับ J=11, K=13 ด้วยตามตกลง)",
+          },
+          {
+            id: "r9",
+            title: "ลงได้เฉพาะไพ่หน้าคน",
+            desc: "ลงได้เฉพาะ J, Q, K เท่านั้น",
+          },
+          {
+            id: "r10",
+            title: "ลงได้เฉพาะไพ่ตัวเลข",
+            desc: "ลงได้เฉพาะแต้ม 2 ถึง 10 เท่านั้น",
+          },
+          {
+            id: "r11",
+            title: "ลงได้เฉพาะเอซและหน้าคน",
+            desc: "ลงได้เฉพาะ A, J, Q, K เท่านั้น",
+          },
+          {
+            id: "r12",
+            title: "ลงได้เฉพาะแต้มต่ำกว่า 7",
+            desc: "ลงได้เฉพาะ A, 2, 3, 4, 5, 6 เท่านั้น",
+          },
+          {
+            id: "r13",
+            title: "ลงได้เฉพาะแต้มมากกว่า 7",
+            desc: "ลงได้เฉพาะ 8, 9, 10, J, Q, K เท่านั้น",
+          },
+          {
+            id: "r14",
+            title: "ลงได้เฉพาะไพ่ไพรม์",
+            desc: "ลงได้เฉพาะไพ่แต้มจำนวนเฉพาะ 2, 3, 5, 7, J, K",
+          },
+          {
+            id: "r15",
+            title: "ลงได้เฉพาะดอกเดียวกับใบก่อนหน้า",
+            desc: "ต้องลงดอกให้ตรงกับไพ่ใบล่าสุดบนกอง",
+          },
+          {
+            id: "r16",
+            title: "ลงได้เฉพาะสีตรงข้ามใบก่อนหน้า",
+            desc: "ถ้าใบก่อนหน้าเป็นแดงต้องลงดำ และถ้าเป็นดำต้องลงแดง",
+          },
+          {
+            id: "r17",
+            title: "ลงได้เฉพาะแต้มสูงกว่าใบก่อนหน้า",
+            desc: "ต้องลงไพ่ที่แต้มมากกว่าใบล่าสุด (A=1, K=13) ถ้าครบรอบแล้วไม่มีใครสามารถลงได้ให้รอบต่อไป คนแรกสามารถลงอะไรก็ได้",
+          },
+          {
+            id: "r18",
+            title: "ลงได้เฉพาะแต้มต่ำกว่าใบก่อนหน้า",
+            desc: "ต้องลงไพ่ที่แต้มน้อยกว่าใบล่าสุด (A=1, K=13) ถ้าครบรอบแล้วไม่มีใครสามารถลงได้ให้รอบต่อไป คนแรกสามารถลงอะไรก็ได้",
+          },
+          {
+            id: "r19",
+            title: "ลงได้เฉพาะแต้มเท่ากับใบก่อนหน้า",
+            desc: "ต้องลงไพ่ที่แต้มเหมือนใบล่าสุด (ต่างดอกได้)",
+          },
+          {
+            id: "r20",
+            title: "ลงได้เฉพาะแต้มห่างกันไม่เกิน 2",
+            desc: "ผลต่างแต้มระหว่างใบที่ลงกับใบล่าสุดต้องไม่เกิน 2",
+          },
+          {
+            id: "r21",
+            title: "ลงได้เฉพาะแต้มห่างกันอย่างน้อย 5",
+            desc: "ผลต่างแต้มระหว่างใบที่ลงกับใบล่าสุดต้อง 5 ขึ้นไป",
+          },
+          {
+            id: "r22",
+            title: "ลงได้เฉพาะคู่สีเดียวกันกับใบก่อนหน้า",
+            desc: "จับคู่สีแบบถาวร: โพแดงคู่ข้าวหลามตัด หรือโพดำคู่ดอกจิก",
+          },
+          {
+            id: "r23",
+            title: "ลงได้เฉพาะดอกถัดไปตามเข็ม",
+            desc: "วนลำดับ ♠ → ♥ → ♣ → ♦ → ♠ จากใบก่อนหน้า",
+          },
+          {
+            id: "r24",
+            title: "ลงได้เฉพาะสีแดงที่แต้มคู่",
+            desc: "ต้องเป็นไพ่ ♥ หรือ ♦ และมีแต้มเป็นเลขคู่",
+          },
+          {
+            id: "r25",
+            title: "ลงได้เฉพาะสีดำที่แต้มคี่",
+            desc: "ต้องเป็นไพ่ ♠ หรือ ♣ และมีแต้มเป็นเลขคี่",
+          },
+          {
+            id: "r26",
+            title: "ลงได้เฉพาะไพ่ที่ผลบวกกับใบก่อนหน้าเป็นเลขคู่",
+            desc: "แต้มใบใหม่ + แต้มใบล่าสุด ต้องหาร 2 ลงตัว",
+          },
+          {
+            id: "r27",
+            title: "ลงได้เฉพาะไพ่ที่ผลบวกกับใบก่อนหน้าเป็นเลขคี่",
+            desc: "แต้มใบใหม่ + แต้มใบล่าสุด ต้องเป็นเลขคี่",
+          },
+          {
+            id: "r28",
+            title: "ลงได้เฉพาะไพ่ที่ห้ามซ้ำดอก 2 ตาติด",
+            desc: "ดอกต้องต่างจากใบก่อนหน้า (ใช้ได้ทุกสี/แต้ม)",
+          },
+          {
+            id: "r29",
+            title: "ห้ามลงเลขเฉพาะ",
+            desc: "ลงได้เฉพาะไพ่แต้ม A, 4, 6, 8, 9, 10, Q",
+          },
+          {
+            id: "r30",
+            title: "ลงได้เฉพาะไพ่ที่สอดคล้องกับเลขรอบ",
+            desc: "เช่น รอบเลขคี่ลงได้เฉพาะไพ่คี่ รอบเลขคู่ลงได้เฉพาะไพ่คู่",
+          },
+        ];
+
+        const STORAGE_KEY = "thai_secret_rules_randomizer_v1";
+
+        let state = {
+          soundEnabled: true,
+          noRepeat: true,
+          isHidden: false,
+          currentRuleId: null,
+          drawnIds: [],
+          history: [], // [{ id, round }]
+        };
+
+        // Web Audio API Sound FX
+        let audioCtx = null;
+        function playSound(kind) {
+          if (!state.soundEnabled) return;
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const now = audioCtx.currentTime;
+
+            const tone = (freq, start, dur, vol = 0.08) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(freq, start);
+              gain.gain.setValueAtTime(0.001, start);
+              gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(start);
+              osc.stop(start + dur + 0.02);
+            };
+
+            if (kind === "draw") {
+              tone(523.25, now, 0.1);
+              tone(783.99, now + 0.07, 0.16);
+            } else if (kind === "reveal") {
+              tone(659.25, now, 0.12);
+            }
+          } catch (_) {}
+        }
+
+        // DOM
+        const soundBtn = document.getElementById("soundBtn");
+        const catalogBtn = document.getElementById("catalogBtn");
+        const poolBadge = document.getElementById("poolBadge");
+        const roundBadge = document.getElementById("roundBadge");
+        const resetPoolBtn = document.getElementById("resetPoolBtn");
+
+        const ruleBox = document.getElementById("ruleBox");
+        const ruleContent = document.getElementById("ruleContent");
+        const emptyPrompt = document.getElementById("emptyPrompt");
+        const activeRuleView = document.getElementById("activeRuleView");
+        const ruleTitleText = document.getElementById("ruleTitleText");
+        const ruleDescText = document.getElementById("ruleDescText");
+        const privacyCover = document.getElementById("privacyCover");
+        const unhideBtn = document.getElementById("unhideBtn");
+
+        const drawBtn = document.getElementById("drawBtn");
+        const btnGuess = document.getElementById("btnGuess");
+        const toggleHideBtn = document.getElementById("toggleHideBtn");
+        const noRepeatToggle = document.getElementById("noRepeatToggle");
+        const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+        const historyList = document.getElementById("historyList");
+
+        const catalogModal = document.getElementById("catalogModal");
+        const catalogCount = document.getElementById("catalogCount");
+        const catalogBody = document.getElementById("catalogBody");
+        const closeCatalogBtn = document.getElementById("closeCatalogBtn");
+
+        const guessModal = document.getElementById("guessModal");
+        const closeGuessBtn = document.getElementById("closeGuessBtn");
+        const guessOptions = document.getElementById("guessOptions");
+        const guessFeedback = document.getElementById("guessFeedback");
+        const guessNewRoundBtn = document.getElementById("guessNewRoundBtn");
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (_) {}
+        }
+
+        function loadState() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              state = { ...state, ...parsed };
+              // กรองเฉพาะ id ที่ยังมีอยู่ใน RULES ปัจจุบัน
+              const validIds = new Set(RULES.map((r) => r.id));
+              state.drawnIds = (state.drawnIds || []).filter((id) =>
+                validIds.has(id),
+              );
+              state.history = (state.history || []).filter((h) =>
+                validIds.has(h.id),
+              );
+              if (state.currentRuleId && !validIds.has(state.currentRuleId)) {
+                state.currentRuleId = null;
+              }
+            }
+          } catch (_) {}
+        }
+
+        function getRule(id) {
+          return RULES.find((r) => r.id === id) || null;
+        }
+
+        function drawRandomRule() {
+          if (RULES.length === 0) return;
+          let pool = RULES;
+          if (state.noRepeat) {
+            pool = RULES.filter((r) => !state.drawnIds.includes(r.id));
+            if (pool.length === 0) {
+              // ครบสำรับแล้ว รีเซ็ตอัตโนมัติ
+              state.drawnIds = [];
+              pool = RULES;
+            }
+          }
+          const chosen = pool[Math.floor(Math.random() * pool.length)];
+          state.currentRuleId = chosen.id;
+          if (!state.drawnIds.includes(chosen.id)) {
+            state.drawnIds.push(chosen.id);
+          }
+          state.history.unshift({
+            id: chosen.id,
+            round: state.history.length + 1,
+          });
+          state.isHidden = false;
+          playSound("draw");
+          saveState();
+          render();
+        }
+
+        function render() {
+          soundBtn.textContent = state.soundEnabled
+            ? "🔊 เสียง: เปิด"
+            : "🔇 เสียง: ปิด";
+          soundBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+          noRepeatToggle.checked = state.noRepeat;
+
+          poolBadge.textContent = `สุ่มแล้ว ${state.drawnIds.length} / ${RULES.length} กฎ`;
+          roundBadge.textContent =
+            state.history.length > 0
+              ? `รอบที่ ${state.history.length}`
+              : "พร้อมเริ่มรอบแรก";
+
+          const current = getRule(state.currentRuleId);
+          btnGuess.disabled = !current;
+          if (!current) {
+            ruleBox.classList.remove("has-rule");
+            emptyPrompt.classList.remove("hidden");
+            activeRuleView.classList.add("hidden");
+            privacyCover.classList.add("hidden");
+            ruleContent.classList.remove("is-blurred");
+            toggleHideBtn.disabled = true;
+            toggleHideBtn.textContent = "🙈 ซ่อนกฎ / เบลอ";
+          } else {
+            ruleBox.classList.add("has-rule");
+            emptyPrompt.classList.add("hidden");
+            activeRuleView.classList.remove("hidden");
+            ruleTitleText.textContent = current.title;
+            ruleDescText.textContent = current.desc;
+            toggleHideBtn.disabled = false;
+
+            if (state.isHidden) {
+              ruleContent.classList.add("is-blurred");
+              privacyCover.classList.remove("hidden");
+              toggleHideBtn.textContent = "👁️ แสดงกฎลับ";
+            } else {
+              ruleContent.classList.remove("is-blurred");
+              privacyCover.classList.add("hidden");
+              toggleHideBtn.textContent = "🙈 ซ่อนกฎ / เบลอ";
+            }
+          }
+
+          // ประวัติ
+          clearHistoryBtn.disabled = state.history.length === 0;
+          if (state.history.length === 0) {
+            historyList.innerHTML =
+              '<div style="color:var(--muted); font-size:0.9rem;">ยังไม่มีประวัติการสุ่มกฎ</div>';
+          } else {
+            historyList.innerHTML = state.history
+              .map((item) => {
+                const r = getRule(item.id);
+                if (!r) return "";
+                return `
+              <div class="history-item">
+                <div>
+                  <div class="history-item-title">${r.title}</div>
+                  <div class="history-item-desc">${r.desc}</div>
+                </div>
+                <span class="pill">รอบ ${item.round}</span>
+              </div>
+            `;
+              })
+              .join("");
+          }
+        }
+
+        function openCatalog() {
+          catalogCount.textContent = String(RULES.length);
+          catalogBody.innerHTML = RULES.map(
+            (r, idx) => `
+          <div class="history-item">
+            <div>
+              <div class="history-item-title">${idx + 1}. ${r.title}</div>
+              <div class="history-item-desc">${r.desc}</div>
+            </div>
+            <button type="button" class="btn btn-light btn-sm pick-rule-btn" data-id="${r.id}">เลือกใช้</button>
+          </div>
+        `,
+          ).join("");
+
+          catalogBody.querySelectorAll(".pick-rule-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.dataset.id;
+              state.currentRuleId = id;
+              if (!state.drawnIds.includes(id)) state.drawnIds.push(id);
+              state.history.unshift({ id, round: state.history.length + 1 });
+              state.isHidden = false;
+              playSound("draw");
+              saveState();
+              catalogModal.classList.remove("open");
+              render();
+            });
+          });
+
+          catalogModal.classList.add("open");
+        }
+
+        function openGuessModal() {
+          const current = getRule(state.currentRuleId);
+          if (!current) return;
+
+          // สุ่มกฎตัวลวง 2 ข้อที่ไม่ซ้ำกับกฎจริงและไม่ซ้ำกันเอง
+          const pool = RULES.filter((r) => r.id !== current.id);
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          const choices = [current, ...pool.slice(0, 2)];
+          // สลับลำดับแบบสุ่มทั้ง 3 ข้อ
+          for (let i = choices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [choices[i], choices[j]] = [choices[j], choices[i]];
+          }
+
+          guessFeedback.className = "guess-feedback hidden";
+          guessFeedback.textContent = "";
+          guessNewRoundBtn.classList.add("hidden");
+
+          guessOptions.innerHTML = choices
+            .map(
+              (r, idx) => `
+          <button type="button" class="guess-option-btn" data-id="${r.id}">
+            <span>${idx + 1}.</span>
+            <div>
+              <div>${r.title}</div>
+              <div style="font-size:0.82rem; font-weight:500; color:var(--muted); margin-top:2px;">${r.desc}</div>
+            </div>
+          </button>
+        `,
+            )
+            .join("");
+
+          let answered = false;
+          guessOptions.querySelectorAll(".guess-option-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              if (answered) return;
+              answered = true;
+              const pickedId = btn.dataset.id;
+              const isCorrect = pickedId === current.id;
+
+              guessOptions
+                .querySelectorAll(".guess-option-btn")
+                .forEach((b) => {
+                  b.disabled = true;
+                  if (b.dataset.id === current.id) {
+                    b.classList.add("is-correct");
+                  } else if (b.dataset.id === pickedId && !isCorrect) {
+                    b.classList.add("is-wrong");
+                  }
+                });
+
+              guessFeedback.classList.remove("hidden");
+              if (isCorrect) {
+                guessFeedback.className = "guess-feedback is-correct";
+                guessFeedback.textContent = `✓ ถูก! กฎลับคือ "${current.title}"`;
+                playSound("draw");
+              } else {
+                guessFeedback.className = "guess-feedback is-wrong";
+                guessFeedback.textContent = `✕ ผิด! กฎที่แท้จริงคือ "${current.title}"`;
+                playSound("reveal");
+              }
+
+              guessNewRoundBtn.classList.remove("hidden");
+            });
+          });
+
+          guessModal.classList.add("open");
+        }
+
+        // Events
+        drawBtn.addEventListener("click", drawRandomRule);
+        btnGuess.addEventListener("click", openGuessModal);
+        closeGuessBtn.addEventListener("click", () =>
+          guessModal.classList.remove("open"),
+        );
+        guessModal.addEventListener("click", (e) => {
+          if (e.target === guessModal) guessModal.classList.remove("open");
+        });
+        guessNewRoundBtn.addEventListener("click", () => {
+          guessModal.classList.remove("open");
+          drawRandomRule();
+        });
+
+        toggleHideBtn.addEventListener("click", () => {
+          state.isHidden = !state.isHidden;
+          if (!state.isHidden) playSound("reveal");
+          saveState();
+          render();
+        });
+
+        unhideBtn.addEventListener("click", () => {
+          state.isHidden = false;
+          playSound("reveal");
+          saveState();
+          render();
+        });
+
+        noRepeatToggle.addEventListener("change", () => {
+          state.noRepeat = noRepeatToggle.checked;
+          saveState();
+        });
+
+        resetPoolBtn.addEventListener("click", () => {
+          state.drawnIds = [];
+          state.currentRuleId = null;
+          state.isHidden = false;
+          saveState();
+          render();
+        });
+
+        clearHistoryBtn.addEventListener("click", () => {
+          state.history = [];
+          saveState();
+          render();
+        });
+
+        soundBtn.addEventListener("click", () => {
+          state.soundEnabled = !state.soundEnabled;
+          saveState();
+          render();
+        });
+
+        catalogBtn.addEventListener("click", openCatalog);
+        closeCatalogBtn.addEventListener("click", () =>
+          catalogModal.classList.remove("open"),
+        );
+        catalogModal.addEventListener("click", (e) => {
+          if (e.target === catalogModal) catalogModal.classList.remove("open");
+        });
+
+        // Boot
+        loadState();
+        render();
+      })();
+    </script>
+  </body>
+</html>
