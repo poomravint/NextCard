@@ -527,6 +527,68 @@
         display: none !important;
       }
     </style>
+      <style id="card-table-theme">
+      /* ธีมโต๊ะไพ่: ลบบล็อกนี้ออกเพื่อกลับไปหน้าตาเดิม */
+      :root {
+        --bg: #073b2f; --bg-soft: #13684f;
+        --surface: #fffdf6; --surface-alt: #f3eddc; --border: #e0d5b8;
+        --ink: #17231f; --muted: #575f56;
+        --accent: #b4232f; --accent-hover: #8f1822; --accent-soft: #ffe9a8;
+        --gold: #e9c35a; --radius: 20px; --radius-sm: 12px;
+      }
+      html { background: var(--bg); }
+      html, body { background-color: var(--bg); }
+      body {
+        background-image:
+          radial-gradient(ellipse at 50% 0, var(--bg-soft), transparent 70%),
+          repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 5px);
+      }
+      .app-header { background: rgba(5,43,34,.94); border-bottom: 3px solid var(--gold); }
+      .brand-badge { background: var(--surface); border: 2px solid var(--gold); transform: rotate(-8deg); }
+      .brand-title { font-size: 1.25rem; }
+      .brand-sub { color: var(--gold); }
+      .main-wrap { padding-top: 28px; gap: 22px; }
+      .card { border: 0; outline: 1px solid var(--gold); outline-offset: 5px; }
+
+      /* กล่องกฎ = หน้าไพ่ */
+      .rule-box {
+        min-height: 270px; padding: 56px 32px; background: #fff;
+        box-shadow: inset 0 0 0 6px #fff, inset 0 0 0 7px var(--gold), 0 8px 20px rgba(23,35,31,.16);
+      }
+      .rule-box::before, .rule-box::after {
+        position: absolute; font-size: 1.35rem; line-height: 1; letter-spacing: 3px;
+      }
+      .rule-box::before { content: "♠ ♥"; top: 18px; left: 20px; color: var(--accent); }
+      .rule-box::after { content: "♠ ♥"; bottom: 18px; right: 20px; color: var(--accent); transform: rotate(180deg); }
+      .rule-title { font-size: clamp(1.6rem, 5vw, 2.3rem); }
+      #activeRuleView:not(.hidden) { animation: deal .4s ease-out; }
+      @keyframes deal { from { transform: rotateY(90deg); opacity: 0; } }
+
+      /* ซ่อนกฎ = หลังไพ่ */
+      .privacy-cover {
+        z-index: 2; border: 6px solid #fff;
+        background: repeating-linear-gradient(45deg, #9f1d28 0 10px, #8a1621 10px 20px);
+        text-shadow: 0 1px 4px rgba(0,0,0,.5);
+      }
+      .privacy-cover div { color: #fff !important; }
+      .privacy-cover .btn-primary { background: var(--surface); color: var(--accent); text-shadow: none; }
+
+      /* ปุ่มกดแบบชิป มีความหนา */
+      .btn-primary, .btn-light { box-shadow: 0 4px 0 rgba(23,35,31,.25); }
+      .btn-primary:active:not(:disabled), .btn-light:active:not(:disabled) {
+        transform: translateY(3px); box-shadow: 0 1px 0 rgba(23,35,31,.25);
+      }
+      .btn-dark { border-color: rgba(233,195,90,.55); border-radius: 999px; }
+      .btn:focus-visible, .guess-option-btn:focus-visible { outline: 3px solid #d99a00; outline-offset: 2px; }
+      #drawBtn { min-height: 56px; }
+      .history-item { border-left: 5px solid var(--accent); }
+      .modal-header { background: var(--bg); color: #fff; border-bottom: 3px solid var(--gold); }
+      .modal-backdrop { background: rgba(3,25,20,.75); }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; }
+      }
+    </style>
   </head>
   <body>
     <header class="app-header">
